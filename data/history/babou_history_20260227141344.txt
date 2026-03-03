@@ -1,0 +1,9 @@
+2026-02-27 14:13:44 - lock started - Target acquired
+2026-02-27 14:13:44 - eye blink - EAR:0.16
+2026-02-27 14:13:44 - eye blink - EAR:0.10
+2026-02-27 14:13:44 - smile - Curve:5.8
+2026-02-27 14:13:44 - eye blink - EAR:0.17
+2026-02-27 14:13:44 - smile - Curve:7.4
+2026-02-27 14:13:44 - smile - Curve:11.8
+2026-02-27 14:13:44 - eye blink - EAR:0.20
+2026-02-27 14:13:45 - lock released - Target left frame

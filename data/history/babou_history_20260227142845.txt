@@ -1,0 +1,6 @@
+2026-02-27 14:28:45 - lock started - Target acquired
+2026-02-27 14:28:45 - smile - Curve:8.3
+2026-02-27 14:28:45 - smile - MAR:0.34
+2026-02-27 14:28:45 - smile - MAR:0.35
+2026-02-27 14:28:45 - smile - MAR:0.37
+2026-02-27 14:28:45 - lock released - Target left frame

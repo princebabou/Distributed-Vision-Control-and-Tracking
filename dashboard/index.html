@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceLock Dashboard | Team 355</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #07070d;
+      --card:    #111118;
+      --border:  rgba(255,255,255,0.06);
+      --accent:  #00f2ff;
+      --green:   #00ff99;
+      --warn:    #ff9900;
+      --danger:  #ff3d3d;
+      --text:    #dde1ec;
+      --muted:   #585e77;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 60px;
+    }
+    header {
+      width: 100%;
+      max-width: 900px;
+      padding: 32px 0 20px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--accent), #8b00ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    /* Connection bar */
+    .conn-bar {
+      width: 100%; max-width: 900px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      font-size: 0.85rem;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+      flex-shrink: 0;
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .conn-label { color: var(--muted); }
+
+    /* Grid */
+    .grid {
+      width: 100%; max-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+    .card-title {
+      font-size: 0.7rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Status badge */
+    .status-badge {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1;
+      color: var(--accent);
+      transition: color 0.3s;
+      word-break: break-all;
+    }
+    .status-badge.centered  { color: var(--green);  }
+    .status-badge.move_left { color: var(--warn);   }
+    .status-badge.move_right{ color: var(--warn);   }
+    .status-badge.no_face   { color: var(--muted);  }
+
+    .conf-bar-wrap {
+      margin-top: 14px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 50px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .conf-bar {
+      height: 100%;
+      border-radius: 50px;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .conf-label { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+
+    /* Log */
+    .log {
+      height: 260px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+    .log-line {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      color: var(--muted);
+    }
+    .log-line .ts { color: rgba(255,255,255,0.2); }
+    .log-line .tag { font-weight: 600; }
+    .log-line.move_left  .tag { color: var(--warn); }
+    .log-line.move_right .tag { color: var(--warn); }
+    .log-line.centered   .tag { color: var(--green); }
+    .log-line.no_face    .tag { color: var(--muted); }
+
+    /* Stats */
+    .stat-row {
+      display: flex; justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label { color: var(--muted); }
+    .stat-val   { font-weight: 600; color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>FaceLock Dashboard</h1>
+  <p class="subtitle">Distributed Vision-Control System &mdash; Team 355</p>
+</header>
+
+<div class="conn-bar">
+  <div id="dot" class="dot"></div>
+  <span class="conn-label" id="conn-label">Connecting to WebSocket server…</span>
+</div>
+
+<div class="grid">
+  <!-- Tracking Status Card -->
+  <div class="card">
+    <div class="card-title">Tracking State</div>
+    <div id="status-badge" class="status-badge no_face">NO_FACE</div>
+    <div class="conf-bar-wrap">
+      <div id="conf-bar" class="conf-bar"></div>
+    </div>
+    <div class="conf-label">Confidence: <span id="conf-val">0.000</span></div>
+  </div>
+
+  <!-- Stats Card -->
+  <div class="card">
+    <div class="card-title">Session Info</div>
+    <div class="stat-row">
+      <span class="stat-label">Last Update</span>
+      <span class="stat-val" id="stat-ts">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Messages Received</span>
+      <span class="stat-val" id="stat-count">0</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Topic</span>
+      <span class="stat-val">vision/team355/movement</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Team</span>
+      <span class="stat-val">team355</span>
+    </div>
+  </div>
+
+  <!-- Event Log (spans both columns) -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <div class="card-title">Event Log</div>
+    <div id="log" class="log"></div>
+  </div>
+</div>
+
+<script>
+  const WS_URL    = 'ws://157.173.101.159:9002';
+  const MAX_LINES = 60;
+
+  const dot        = document.getElementById('dot');
+  const connLabel  = document.getElementById('conn-label');
+  const badge      = document.getElementById('status-badge');
+  const confBar    = document.getElementById('conf-bar');
+  const confVal    = document.getElementById('conf-val');
+  const statTs     = document.getElementById('stat-ts');
+  const statCount  = document.getElementById('stat-count');
+  const logEl      = document.getElementById('log');
+
+  let msgCount = 0;
+
+  function setOnline(ok) {
+    dot.classList.toggle('online', ok);
+    connLabel.textContent = ok
+      ? `Connected to ${WS_URL}`
+      : `Disconnected — reconnecting…`;
+  }
+
+  function addLog(status, confidence, ts) {
+    const line = document.createElement('div');
+    line.className = `log-line ${status.toLowerCase()}`;
+    const d = new Date(ts * 1000).toLocaleTimeString();
+    line.innerHTML =
+      `<span class="ts">${d}</span>  <span class="tag">${status}</span>  conf=${confidence.toFixed(3)}`;
+    logEl.prepend(line);
+    while (logEl.children.length > MAX_LINES) logEl.lastChild.remove();
+  }
+
+  function handleMsg(data) {
+    if (!data.status) return;   // heartbeat or other topic
+
+    const st   = data.status;
+    const conf = data.confidence ?? 0;
+    const ts   = data.timestamp  ?? Math.floor(Date.now()/1000);
+
+    // Badge
+    badge.textContent = st;
+    badge.className   = `status-badge ${st.toLowerCase()}`;
+
+    // Confidence bar
+    confBar.style.width = `${Math.round(conf * 100)}%`;
+    confVal.textContent = conf.toFixed(3);
+
+    // Stats
+    statTs.textContent    = new Date(ts * 1000).toLocaleTimeString();
+    statCount.textContent = ++msgCount;
+
+    addLog(st, conf, ts);
+  }
+
+  function connect() {
+    const ws = new WebSocket(WS_URL);
+
+    ws.onopen  = () => setOnline(true);
+    ws.onclose = () => { setOnline(false); setTimeout(connect, 3000); };
+    ws.onerror = () => ws.close();
+
+    ws.onmessage = (ev) => {
+      try {
+        const data = JSON.parse(ev.data);
+        handleMsg(data);
+      } catch(e) {}
+    };
+  }
+
+  connect();
+</script>
+</body>
+</html>
